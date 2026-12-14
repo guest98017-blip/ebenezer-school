@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ebenezer School</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b4fa3">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;600&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f7f9fc;--card:#fff;--ink:#1b2a4a;--soft:#5b6a86;--line:#d9e2f0;--red:#d64550;--hl:#ffe45e;--ok:#2e8b57;--accent:#2b4fa3;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#121826;--card:#1a2236;--ink:#e8edf8;--soft:#9aa8c4;--line:#2a3550;--red:#ff7a85;--hl:#8a7a1c;--ok:#5fcf8f;--accent:#8fb0ff;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#121826;--card:#1a2236;--ink:#e8edf8;--soft:#9aa8c4;--line:#2a3550;--red:#ff7a85;--hl:#8a7a1c;--ok:#5fcf8f;--accent:#8fb0ff;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Hind,system-ui,sans-serif;font-size:16px}
+body{max-width:520px;margin:0 auto;padding:16px 16px 100px;background-image:linear-gradient(var(--line) 1px,transparent 1px);background-size:100% 32px;background-position:0 6px}
+h1{font-family:Caveat,cursive;font-size:38px;margin:4px 0 0;line-height:1}
+h2{font-family:Caveat,cursive;font-size:26px;margin:18px 0 6px}
+.sub{color:var(--soft);margin:2px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:6px;padding:12px 14px;margin:8px 0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hl{background:linear-gradient(transparent 55%,var(--hl) 55%)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav div{display:flex;width:100%;max-width:520px}
+nav button{flex:1;background:none;border:0;color:var(--soft);padding:12px 2px;font:600 14px Hind,sans-serif;cursor:pointer}
+nav button[aria-selected="true"]{color:var(--accent);box-shadow:inset 0 3px 0 var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:7px 12px;font:600 14px Hind,sans-serif;cursor:pointer}
+.btn.p{background:var(--accent);color:#fff;border-color:var(--accent)}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:16px Hind,sans-serif;margin:4px 0}
+.cls{display:flex;align-items:center;gap:8px;margin-bottom:6px}.cls select{width:auto;font-weight:600}
+.days{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.days button{flex:1;min-width:48px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:8px 4px;font:600 14px Hind,sans-serif;cursor:pointer}
+.days button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.time{font-weight:600;min-width:58px;color:var(--accent)}
+.tag{font-size:13px;color:var(--soft)}
+.by{text-align:center;color:var(--soft);font-size:14px;margin:28px 0 8px}.by b{font-family:Caveat,cursive;font-size:20px;color:var(--accent)}
+.err{color:var(--red);font-size:14px}
+</style>
+</head>
+<body>
+<h1>Ebenezer School</h1>
+<p class="sub" id="date"></p>
+<div class="cls"><label for="cs" class="tag">Your class:</label><select id="cs"></select></div>
+<main id="view"></main>
+<footer class="by">Made by <b>Vedansh</b></footer>
+<nav><div role="tablist" id="tabs"></div></nav>
+<script>
+var PIN="1234",NP=8,DN=["","Mon","Tue","Wed","Thu","Fri","Sat"];
+var CLASSES=[];for(var g=1;g<=10;g++)CLASSES.push(g+"-A");
+var now=new Date(),d0=now.getDay()||1;
+var S={cls:"10-A",day:d0,tab:"notices",ok:false,bad:false,tt:{},notices:[
+{t:"Annual Sports Day",b:"For Classes 3 to 10. Date will be announced soon.",c:"3-10"},
+{t:"Cultural Day",b:"For Classes 3 to 10. Date will be announced soon.",c:"3-10"},
+
+{t:"Sports Day and Cultural Day for small classes",b:"Classes 1 and 2 will have their own separate day. Date will be announced soon.",c:"1-2"},
+{t:"Parent-Teacher Meeting (PTM)",b:"Parents are requested to meet the class teacher. Date and time will be set by the teacher.",c:"all",i:"Please bring the progress diary."}]};
+try{var r=localStorage.getItem("ebz1");if(r){var o=JSON.parse(r);S.cls=o.cls||S.cls;S.tt=o.tt||{};if(o.nv==3&&o.notices)S.notices=o.notices}}catch(e){}
+function inG(c,cl){var g=parseInt(cl,10);return c=="all"||c==cl||(c=="3-10"&&g>=3)||(c=="1-2"&&g<=2)}
+function gLab(c){return c=="all"?"For all classes":c=="3-10"?"For Classes 3 to 10":c=="1-2"?"For Classes 1 and 2":"Only Class "+esc(c)}
+function fD(d){if(!d)return"";var x=new Date(d+"T00:00:00");return isNaN(x)?"":x.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric"})}
+function fT(t){if(!t)return"";var p=t.split(":"),h=+p[0],m=p[1]||"00";return(h%12||12)+":"+m+(h>=12?" pm":" am")}
+function info(n){var a="";if(n.d||n.tm)a+='<div><b>When:</b> '+esc([fD(n.d),fT(n.tm)].filter(Boolean).join(", "))+'</div>';if(n.i)a+='<div><b>How to come:</b> '+esc(n.i)+'</div>';return a}
+function save(){try{localStorage.setItem("ebz1",JSON.stringify({nv:3,cls:S.cls,tt:S.tt,notices:S.notices}))}catch(e){}}
+function esc(x){return String(x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function base10(d){return["SST (Siju Sir)","English","Science (Siju Sir)","Hindi","Science (Shakir Sir)","Maths","Sanskrit",d<=2?"Sports":d<=4?"Foit":"Health and Physical"]}
+function getTT(c,d){if(S.tt[c]&&S.tt[c][d])return S.tt[c][d];return c=="10-A"?base10(d):null}
+document.getElementById("date").textContent=now.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"});
+var cs=document.getElementById("cs");
+if(CLASSES.indexOf(S.cls)<0)S.cls="10-A";
+cs.innerHTML=CLASSES.map(function(c){return'<option value="'+c+'">Class '+c+'</option>'}).join("");cs.value=S.cls;
+cs.onchange=function(){S.cls=cs.value;save();render()};
+function render(){
+ var T={notices:"Notices",tt:"Timetable",teacher:"Teacher"};
+ document.getElementById("tabs").innerHTML=Object.keys(T).map(function(k){return'<button role="tab" aria-selected="'+(k==S.tab)+'" data-t="'+k+'">'+T[k]+'</button>'}).join("");
+ var h="";
+ if(S.tab=="notices"){
+  var L=S.notices.filter(function(n){return inG(n.c,S.cls)});
+  h+='<h2>Notices for Class '+S.cls+'</h2>';
+  if(!L.length)h+='<div class="card">No notices right now.</div>';
+  L.forEach(function(n){h+='<div class="card"><b>'+esc(n.t)+'</b><p style="margin:4px 0">'+esc(n.b)+'</p>'+info(n)+'<span class="tag">'+gLab(n.c)+'</span></div>'});
+ }
+ if(S.tab=="tt"){
+  h+='<h2>Timetable, Class '+S.cls+'</h2><div class="days">'+[1,2,3,4,5,6].map(function(d){return'<button data-d="'+d+'" aria-pressed="'+(d==S.day)+'">'+DN[d]+'</button>'}).join("")+'</div>';
+  var tt=getTT(S.cls,S.day);
+  if(!tt)h+='<div class="card">Timetable for this class has not been added yet.</div>';
+  else tt.forEach(function(s,i){if(i==4)h+='<div class="card" style="border-left-color:var(--hl)"><b class="hl">Lunch</b></div>';h+='<div class="card"><div class="row"><span class="time">Period '+(i+1)+'</span><b style="flex:1;text-align:right">'+esc(s||"-")+'</b></div></div>'});
+  
+ }
+ if(S.tab=="teacher"){
+  if(!S.ok){
+   h+='<h2>Teacher login</h2><div class="card"><label for="pin" class="tag">Enter PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="off">'+(S.bad?'<div class="err">Wrong PIN. Try again.</div>':'')+'<button class="btn p" id="go" style="margin-top:6px">Unlock</button><p class="tag">Demo PIN: 1234. Changes are saved on this phone only.</p></div>';
+  }else{
+   h+='<div class="row"><h2>Add notice</h2><button class="btn" id="lock">Lock</button></div><div class="card"><input id="nt" placeholder="Title" aria-label="Notice title"><textarea id="nb" rows="2" placeholder="Details" aria-label="Notice details"></textarea><label class="tag" for="ndt">Date (optional)</label><input id="ndt" type="date"><label class="tag" for="ntm">Time (optional)</label><input id="ntm" type="time"><input id="nin" placeholder="How to come / what to bring (optional)" aria-label="How to come"><select id="nc" aria-label="Send to"><option value="all">All classes</option><option value="3-10">Classes 3 to 10</option><option value="1-2">Classes 1 and 2</option><option value="'+S.cls+'">Only Class '+S.cls+'</option></select><button class="btn p" id="addn">Post notice</button></div>';
+   h+='<h2>Edit timetable, Class '+S.cls+'</h2><div class="card"><select id="ed" aria-label="Day">'+[1,2,3,4,5,6].map(function(d){return'<option value="'+d+'"'+(d==S.day?" selected":"")+'>'+DN[d]+'</option>'}).join("")+'</select>';
+   var et=getTT(S.cls,S.day)||[];for(var i=0;i<NP;i++)(function(i){h+='<label class="tag" for="p'+i+'">Period '+(i+1)+'</label><input id="p'+i+'" data-p="'+i+'" value="'+esc(et[i]||"")+'">'})(i);
+   h+='</div><h2>Posted notices</h2>';
+   S.notices.forEach(function(n,i){h+='<div class="card"><div class="row"><span><b>'+esc(n.t)+'</b><br><span class="tag">'+gLab(n.c)+'</span></span><button class="btn" data-del="'+i+'">Delete</button></div><label class="tag" for="d'+i+'">Date</label><input id="d'+i+'" type="date" data-nf="d" data-ni="'+i+'" value="'+esc(n.d||"")+'"><label class="tag" for="t'+i+'">Time</label><input id="t'+i+'" type="time" data-nf="tm" data-ni="'+i+'" value="'+esc(n.tm||"")+'"><label class="tag" for="h'+i+'">How to come</label><input id="h'+i+'" data-nf="i" data-ni="'+i+'" value="'+esc(n.i||"")+'"></div>'});
+  }
+ }
+ document.getElementById("view").innerHTML=h;
+}
+document.addEventListener("click",function(e){
+ var b=e.target.closest("button");if(!b)return;
+ if(b.dataset.t){S.tab=b.dataset.t;S.bad=false;render();window.scrollTo(0,0);return}
+ if(b.dataset.d){S.day=+b.dataset.d;render();return}
+ if(b.id=="go"){if(document.getElementById("pin").value===PIN){S.ok=true;S.bad=false}else S.bad=true;render();return}
+ if(b.id=="lock"){S.ok=false;render();return}
+ if(b.id=="addn"){var t=document.getElementById("nt").value.trim();if(!t){document.getElementById("nt").focus();return}
+  S.notices.unshift({t:t,b:document.getElementById("nb").value.trim(),c:document.getElementById("nc").value,d:document.getElementById("ndt").value,tm:document.getElementById("ntm").value,i:document.getElementById("nin").value.trim()});save();render();return}
+ if(b.dataset.del){S.notices.splice(+b.dataset.del,1);save();render()}
+});
+document.addEventListener("change",function(e){
+ var t=e.target;
+ if(t.dataset.nf){S.notices[+t.dataset.ni][t.dataset.nf]=t.value.trim();save();return}
+ if(t.id=="ed"){S.day=+t.value;render();return}
+ if(t.dataset.p!==undefined){var a=(getTT(S.cls,S.day)||[]).slice();while(a.length<NP)a.push("");a[+t.dataset.p]=t.value.trim();
+  S.tt[S.cls]=S.tt[S.cls]||{};S.tt[S.cls][S.day]=a;save()}
+});
+render();
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+</script>
+</body>
+</html>
